@@ -4,8 +4,8 @@ void main() {
   runApp(const LocalShopApp());
 }
 
-const Color brandGreen = Color(0xFF087C50);
-const Color brandOrange = Color(0xFFF5A623);
+const Color localShopGreen = Color(0xFF087C50);
+const Color localShopOrange = Color(0xFFF5A623);
 
 class LocalShopApp extends StatelessWidget {
   const LocalShopApp({super.key});
@@ -13,31 +13,30 @@ class LocalShopApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'LocalShop',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: brandGreen),
+        colorScheme: ColorScheme.fromSeed(seedColor: localShopGreen),
         scaffoldBackgroundColor: const Color(0xFFF5F7F5),
-        fontFamily: 'Roboto',
       ),
-      home: const HomeScreen(),
+      home: const LocalShopHomePage(),
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+class LocalShopHomePage extends StatefulWidget {
+  const LocalShopHomePage({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<LocalShopHomePage> createState() => _LocalShopHomePageState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  int selectedIndex = 0;
-  String searchText = '';
+class _LocalShopHomePageState extends State<LocalShopHomePage> {
+  int _selectedIndex = 0;
+  String _search = '';
 
-  final categories = const [
+  static const List<(String, IconData)> _categories = [
     ('মুদি দোকান', Icons.shopping_basket_outlined),
     ('ফল ও সবজি', Icons.eco_outlined),
     ('পোশাক', Icons.checkroom_outlined),
@@ -50,38 +49,38 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      _homePage(),
+      _placeholderPage('ক্যাটাগরি', 'বিভিন্ন ধরনের দোকান এখানে দেখা যাবে।'),
+      _placeholderPage('কার্ট', 'আপনার নির্বাচিত পণ্য এখানে থাকবে।'),
+      _placeholderPage('অর্ডার', 'আপনার অর্ডারের অবস্থা এখানে দেখা যাবে।'),
+      _placeholderPage('প্রোফাইল', 'আপনার অ্যাকাউন্টের তথ্য এখানে থাকবে।'),
+    ];
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: brandGreen,
+        backgroundColor: localShopGreen,
         foregroundColor: Colors.white,
         title: const Row(
           children: [
-            Icon(Icons.storefront, size: 27),
+            Icon(Icons.storefront),
             SizedBox(width: 9),
             Text('LocalShop', style: TextStyle(fontWeight: FontWeight.bold)),
           ],
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () => _showMessage('নোটিফিকেশন পরবর্তী সংস্করণে আসবে।'),
             icon: const Icon(Icons.notifications_none),
-            tooltip: 'নোটিফিকেশন',
           ),
         ],
       ),
-      body: IndexedStack(
-        index: selectedIndex,
-        children: [
-          _homeContent(),
-          _simplePage('ক্যাটাগরি', 'আপনার পছন্দের দোকানের ধরন বেছে নিন।'),
-          _simplePage('কার্ট', 'আপনার কার্টে এখনো কোনো পণ্য নেই।'),
-          _simplePage('অর্ডার', 'আপনার অর্ডার এখানে দেখা যাবে।'),
-          _simplePage('প্রোফাইল', 'লগইন ও অ্যাকাউন্টের তথ্য এখানে থাকবে।'),
-        ],
-      ),
+      body: IndexedStack(index: _selectedIndex, children: pages),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (value) => setState(() => selectedIndex = value),
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'হোম'),
           NavigationDestination(icon: Icon(Icons.grid_view_outlined), label: 'ক্যাটাগরি'),
@@ -93,107 +92,130 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _homeContent() {
+  Widget _homePage() {
+    final visibleCategories = _categories
+        .where((item) => item.$1.toLowerCase().contains(_search.toLowerCase()))
+        .toList();
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Container(
-          padding: const EdgeInsets.all(18),
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: brandGreen,
+            color: localShopGreen,
             borderRadius: BorderRadius.circular(18),
           ),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('আপনার এলাকার সব দোকান, এক অ্যাপে।',
-                  style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.bold)),
+              Text(
+                'আপনার এলাকার সব দোকান, এক অ্যাপে।',
+                style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.bold),
+              ),
               SizedBox(height: 8),
-              Text('কাছের দোকান থেকে প্রয়োজনীয় পণ্য খুঁজে নিন।',
-                  style: TextStyle(color: Colors.white70, fontSize: 14)),
+              Text(
+                'কাছের দোকান থেকে প্রয়োজনীয় পণ্য খুঁজে নিন।',
+                style: TextStyle(color: Colors.white70),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 18),
         TextField(
-          onChanged: (value) => setState(() => searchText = value),
+          onChanged: (value) => setState(() => _search = value.trim()),
           decoration: InputDecoration(
-            hintText: 'দোকান বা পণ্য খুঁজুন',
+            hintText: 'ক্যাটাগরি খুঁজুন',
             prefixIcon: const Icon(Icons.search),
             filled: true,
             fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
           ),
         ),
         const SizedBox(height: 22),
         const Text('ক্যাটাগরি', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: categories.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 10,
-            childAspectRatio: .82,
+        if (visibleCategories.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(20),
+            child: Text('কোনো ক্যাটাগরি পাওয়া যায়নি।'),
+          )
+        else
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: visibleCategories.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 0.82,
+            ),
+            itemBuilder: (context, index) {
+              final item = visibleCategories[index];
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(item.$2, color: localShopGreen, size: 27),
+                    const SizedBox(height: 7),
+                    Text(item.$1, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11)),
+                  ],
+                ),
+              );
+            },
           ),
-          itemBuilder: (context, index) {
-            final item = categories[index];
-            if (searchText.isNotEmpty && !item.$1.toLowerCase().contains(searchText.toLowerCase())) {
-              return const SizedBox.shrink();
-            }
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(item.$2, color: brandGreen, size: 27),
-                  const SizedBox(height: 7),
-                  Text(item.$1, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11)),
-                ],
-              ),
-            );
-          },
-        ),
         const SizedBox(height: 22),
         const Text('জনপ্রিয় দোকান', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 10),
-        _shopCard('নমুনা মুদি দোকান', 'মুদি দোকান', 'এটি ডেমো দোকান।'),
-        _shopCard('নমুনা ফ্যাশন হাউস', 'পোশাক', 'এটি ডেমো দোকান।'),
+        _shopTile('নমুনা মুদি দোকান', 'মুদি দোকান'),
+        _shopTile('নমুনা ফ্যাশন হাউস', 'পোশাক'),
         const SizedBox(height: 16),
-        const Center(child: Text('LocalShop • প্রাথমিক পরীক্ষামূলক সংস্করণ', style: TextStyle(color: Colors.black54, fontSize: 11))),
+        const Center(
+          child: Text(
+            'LocalShop • প্রাথমিক পরীক্ষামূলক সংস্করণ',
+            style: TextStyle(color: Colors.black54, fontSize: 11),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _shopCard(String name, String category, String subtitle) {
+  Widget _shopTile(String name, String category) {
     return Card(
       color: Colors.white,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: brandGreen.withValues(alpha: .10),
-          child: const Icon(Icons.store, color: brandGreen),
+          backgroundColor: localShopGreen.withAlpha(25),
+          child: const Icon(Icons.store, color: localShopGreen),
         ),
         title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text('$category • $subtitle'),
+        subtitle: Text('$category • ডেমো দোকান'),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () {},
+        onTap: () => _showMessage('দোকানের বিস্তারিত পরবর্তী সংস্করণে আসবে।'),
       ),
     );
   }
 
-  Widget _simplePage(String title, String message) {
+  Widget _placeholderPage(String title, String message) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.construction_outlined, size: 52, color: brandGreen),
+            const Icon(Icons.construction_outlined, size: 52, color: localShopGreen),
             const SizedBox(height: 14),
             Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
@@ -204,5 +226,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 }

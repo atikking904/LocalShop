@@ -1,25 +1,21 @@
-# LocalShop Flutter Starter
+# LocalShop Flutter Starter v2
 
-এটি LocalShop-এর প্রথম UI starter project।
+LocalShop-এর প্রাথমিক Flutter Android UI starter project.
 
-## এই সংস্করণে আছে
-- বাংলা Home Screen
-- Search field (প্রাথমিক UI)
-- Shop category grid
-- Demo shop cards
-- Bottom navigation
+## এই ZIP-এ যা আছে
+- Flutter source code (`lib/main.dart`)
+- Dependency file (`pubspec.yaml`)
+- Lint configuration
+- Basic widget test
+- GitHub Actions workflow দিয়ে Android APK build
 
-## এখনো তৈরি হয়নি
-- Firebase Authentication / OTP
-- Cloud database ও image storage
-- Shopkeeper registration
-- Product management
-- Cart ও order placement
-- Promo code / subscription
-- Data Saver / recovery flow
-- Admin dashboard
+## গুরুত্বপূর্ণ
+এটি এখনো পূর্ণ marketplace app নয়। Firebase/OTP, shopkeeper registration, live shop/product database, cart/order, subscription/promo code, Data Saver recovery, admin panel এবং delivery management এখনো যুক্ত করা হয়নি। এই starter-এ কোনো বাস্তব দোকান বা গ্রাহকের তথ্য নেই।
 
-এসব ধাপে ধাপে যোগ করা হবে। কোনো বাস্তব দোকান বা গ্রাহকের তথ্য এখনো সংযুক্ত নয়।
+## GitHub-এ আপলোড
+ZIP extract করে এর ভেতরের সব ফাইল ও ফোল্ডার repository root-এ upload করুন। `.github` একটি hidden folder হতে পারে, upload করার সময় সেটি বাদ দেবেন না। একই নামের ফাইল থাকলে overwrite/replace করুন।
 
-## APK তৈরি
-GitHub repository-তে এই project upload করার পর Actions tab থেকে `Build Android APK` workflow চালানো যাবে। সফল হলে APK artifact পাওয়া যাবে।
+## APK build
+Repository-এর Actions tab-এ `Build Android APK` workflow চালান। সফল হলে workflow run-এর Artifacts অংশ থেকে `localshop-release-apk` download করুন।
+
+প্রথম build-এ GitHub Actions permissions বা repository settings-এর কারণে বাধা এলে Actions settings পরীক্ষা করতে হবে।
